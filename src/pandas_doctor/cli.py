@@ -52,7 +52,7 @@ def _cmd_rules(args: argparse.Namespace) -> int:
     from pandas_doctor.static.rules import ALL_RULES
 
     for rule in ALL_RULES:
-        fix = {"safe": "fix ", "unsafe": "fix*"}.get(rule.fix_safety or "", "    ")
+        fix = {"safe": "fix ", "unsafe": "fix*", "mixed": "fix+"}.get(rule.fix_safety or "", "    ")
         print(f"{rule.code}  {fix}  {rule.name:<18} {rule.summary}")
     print(
         f"PDD006  run   {'astype-loop':<18} per-column astype loop; reported by `run` only when one astype call is faster"
@@ -64,7 +64,9 @@ def _cmd_rules(args: argparse.Namespace) -> int:
         "\nrun:  checked only by `pandas-doctor run` (needs the data).\n"
         "fix:  `check --fix` rewrites it; the result is provably the same.\n"
         "fix*: needs `--unsafe-fixes`; identical only under a stated condition, "
-        "which `pandas-doctor run` checks on your data."
+        "which `pandas-doctor run` checks on your data.\n"
+        "fix+: some findings have a provably-same fix; the rest need `--unsafe-fixes`, "
+        "and the finding states the condition (for PDD009, the pandas version)."
     )
     return EXIT_CLEAN
 

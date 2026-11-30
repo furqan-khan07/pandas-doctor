@@ -9,6 +9,7 @@ from pandas_doctor.static.rules.pdd003_concat_in_loop import ConcatInLoop
 from pandas_doctor.static.rules.pdd004_elementwise_apply import ElementwiseApply
 from pandas_doctor.static.rules.pdd005_groupby_apply import GroupbyApply
 from pandas_doctor.static.rules.pdd007_cell_loop import CellLoop
+from pandas_doctor.static.rules.pdd009_pandas3_removed import Pandas3Removed
 
 ALL_RULES: tuple[type[Rule], ...] = (
     IterrowsLoop,
@@ -17,6 +18,7 @@ ALL_RULES: tuple[type[Rule], ...] = (
     ElementwiseApply,
     GroupbyApply,
     CellLoop,
+    Pandas3Removed,
 )
 
 BY_CODE: dict[str, type[Rule]] = {rule.code: rule for rule in ALL_RULES}

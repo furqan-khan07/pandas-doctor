@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+- PDD009: calls pandas 3 removed, which raise there. It covers `fillna(method=)`, `.pad()`/`.backfill()`,
+  `resample(...).fillna("ffill")`, `applymap`, old frequency aliases (`"H"`, `"T"`, `"M"`, `"A-DEC"`, ...)
+  in offset arguments, `"5T"`/`unit="T"` in `Timedelta`, `delim_whitespace`, `infer_datetime_format`
+  and `groupby(axis=0)`, each with a fix. Fixes valid on every pandas release apply with `--fix`; the ones
+  needing pandas 2.1+ or 2.2+ need `--unsafe-fixes`. `groupby(axis=1)`, `groupby(...).fillna(value)`,
+  `include_groups=True` and `mode.use_inf_as_na` are reported without a fix.
+- `pandas-doctor rules` marks a rule with both kinds of fix as `fix+`.
+
 ## 0.1.2 (2026-11-12)
 
 - MCP tools have titles, read-only/idempotent annotations, a description for every parameter, and

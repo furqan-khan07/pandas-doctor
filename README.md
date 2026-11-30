@@ -93,6 +93,7 @@ pandas-doctor verify --setup setup.py --original slow.py --candidate fast.py
 | PDD006 | per-column `astype` loop (`run` only) | one `astype` call | 102 ms → 111 ms (1.1x slower) | identical |
 | PDD007 | `df.at[i, c] = ...` in a loop over the index | whole-column assignment | 844 ms → 64 µs (13,283x) | identical |
 | PDD008 | text columns with few distinct values (`run` only) | `category` | memory: 52.8 MB → 1.0 MB on 1M rows | suggestion only |
+| PDD009 | APIs pandas 3 removed: `fillna(method=)`, `applymap`, `"H"`/`"T"`/`"M"` aliases, `delim_whitespace`, `groupby(axis=)` ... | `.ffill()`, `.map()`, `"h"`/`"min"`/`"ME"`, `sep=r"\s+"` | not a speed rule: the original raises on pandas 3 | identical on pandas 2.2 |
 
 Measured with [`benchmarks/`](benchmarks/) on an Apple M4 Pro, Python 3.13.5, pandas 3.1.0, numpy 2.5.4 (full results for pandas 2.2.3 and with pyarrow are in [`benchmarks/results/`](benchmarks/results/)). Each row is one example of the pattern; your speedup depends on your data and what the loop does.
 
@@ -100,6 +101,8 @@ Two results worth knowing:
 
 - **String methods depend on the string backend.** `.apply(lambda x: x.strip().lower())` → `.str.strip().str.lower()` was 5.6 ms → 8.7 ms (1.5x slower) without pyarrow, but 8.0 ms → 1.9 ms (4.2x) with pyarrow installed. pandas-doctor measures before recommending it.
 - **groupby sums aren't bit-identical.** `groupby.apply(lambda g: g[c].sum())` → `groupby[c].sum()` is 5.7 ms → 613 µs (9.3x), but pandas' built-in sum uses compensated summation, so the result matches only to within a relative 2.2e-16. pandas-doctor reports that and only applies it with `--rtol`.
+
+PDD009 is about pandas 3, not speed. Each finding is code that raises on pandas 3, and the fix is a spelling that works on pandas 2 and 3. The tests check that each fix gives identical results on pandas 2.2.3 and runs on pandas 3, where the original raises. Fixes that are valid on every pandas release (`.ffill()` for `fillna(method="ffill")`, `"min"` for `"T"`, `sep=r"\s+"`) apply with `check --fix`. The ones that need pandas 2.1 or 2.2 (`.map()`, `"h"`, `"ME"`) need `--unsafe-fixes`. Silent pandas 3 changes, like chained assignment doing nothing, can't be seen from the code alone and aren't covered.
 
 PDD006 and PDD008 need the data, so only `run` reports them. PDD006 shows up only when one `astype` call really is faster; on today's pandas releases it usually isn't.
 

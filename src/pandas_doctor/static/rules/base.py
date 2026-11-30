@@ -55,7 +55,8 @@ class Rule(cst.BatchableCSTVisitor):
     name: ClassVar[str]
     summary: ClassVar[str]
     severity: ClassVar[Severity] = Severity.WARNING
-    # "safe" or "unsafe" when some findings come with a static fix (see findings.Fix).
+    # "safe" or "unsafe" when some findings come with a static fix (see findings.Fix),
+    # "mixed" when a rule offers both kinds.
     fix_safety: ClassVar[str | None] = None
 
     triggers: ClassVar[tuple[str, ...]] = ()
