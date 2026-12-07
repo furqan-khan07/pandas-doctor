@@ -76,6 +76,10 @@ class TestPDD010:
             # FinanceToolkit overview_model.py: a dict of frames, two-key write
             "positions = {}\npositions[column].loc[:, ticker] = x",
             "positions = {}\npositions[column].loc[ticker] = x",
+            # gridstatus nyiso.py: read_excel with a list of sheets gives a dict of frames
+            'g = pd.read_excel(u, sheet_name=["A", "B"])\ng["A"]["Type"] = "x"',
+            'g = pd.read_excel(u, sheet_name=None)\ng["A"]["Type"] = "x"',
+            'g = pd.read_excel(u, sheet_name=None)\ng["A"]["Type"] = "x"\ng = pd.concat(g.values())',
             # nothing says `d` is a frame
             'd["a"].loc[m] = 0',
             'd["a"][0] = 1',

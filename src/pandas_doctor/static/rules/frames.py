@@ -127,7 +127,7 @@ def frame_valued(value: cst.BaseExpression) -> bool:
     """Whether an assigned value is plainly a DataFrame."""
     if isinstance(value, cst.Call):
         if _is_pandas_call(value, _FACTORIES):
-            return True
+            return not _sheets_dict(value)
         func = value.func
         if isinstance(func, cst.Attribute) and func.attr.value in _FRAME_METHODS:
             return True
@@ -137,7 +137,15 @@ def frame_valued(value: cst.BaseExpression) -> bool:
     return False
 
 
+def _sheets_dict(call: cst.Call) -> bool:
+    """`read_excel(sheet_name=None)` or a list of sheets: a dict of frames."""
+    sheets = keyword(call, "sheet_name")
+    return sheets is not None and not isinstance(literal_value(sheets.value), (str, int))
+
+
 def _not_frame(value: cst.BaseExpression) -> bool:
+    if isinstance(value, cst.Call) and _is_pandas_call(value, frozenset({"read_excel"})):
+        return _sheets_dict(value)
     if isinstance(value, (cst.Dict, cst.DictComp, cst.List, cst.ListComp, cst.Tuple, cst.Set)):
         return True
     return isinstance(value, cst.Call) and dotted_name(value.func) in {
