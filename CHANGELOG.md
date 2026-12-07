@@ -9,6 +9,17 @@
   needing pandas 2.1+ or 2.2+ need `--unsafe-fixes`. `groupby(axis=1)`, `groupby(...).fillna(value)`,
   `include_groups=True` and `mode.use_inf_as_na` are reported without a fix.
 - `pandas-doctor rules` marks a rule with both kinds of fix as `fix+`.
+- PDD010: writes through a column, `df["a"].loc[m] = v` (also `.iloc`, `.at`, `df["a"][m]`, `df.a.loc[m] -= v`),
+  which do nothing on pandas 3. Unsafe fix for the `.loc` form: `df.loc[m, "a"] = v`.
+- PDD011: `inplace=True` on a column, `df["a"].fillna(0, inplace=True)` (also `replace`, `clip`, `ffill`, `bfill`,
+  `interpolate`, `where`, `mask`), which does nothing on pandas 3. Unsafe fix: `df["a"] = df["a"].fillna(0)`.
+- PDD010 and PDD011 only report when the surrounding code shows the base is a DataFrame, not a dict of frames or an
+  object holding one.
+- PDD012: `[0]` on a Series indexed by labels (`value_counts()[0]`, `agg({...})[0]`, `df.sum()[0]` on a frame with
+  string columns), which raises KeyError on pandas 3. Fix: `.iloc[0]` (unsafe for `value_counts`, where integer values
+  make `[0]` a real label).
+- PDD001: kept `iterrows` loops get a note that rows turn ints into floats, and that `itertuples(index=False)` or
+  `to_dict("records")` keep each column's type.
 
 ## 0.1.2 (2026-11-12)
 

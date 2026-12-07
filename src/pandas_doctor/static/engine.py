@@ -29,7 +29,9 @@ def _active_rules(source: str, config: Config) -> list[type[Rule]]:
     return [
         r
         for r in ALL_RULES
-        if config.enabled(r.code) and (not r.triggers or any(t in source for t in r.triggers))
+        if config.enabled(r.code)
+        and (not r.triggers or any(t in source for t in r.triggers))
+        and (r.trigger_pattern is None or r.trigger_pattern.search(source))
     ]
 
 

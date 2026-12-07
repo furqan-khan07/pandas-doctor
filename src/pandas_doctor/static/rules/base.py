@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 from typing import Any, ClassVar
@@ -47,8 +48,9 @@ class Rule(cst.BatchableCSTVisitor):
     """One check. Subclasses visit the tree and call `report()`.
 
     All rules run in a single batched traversal. `triggers` lists substrings the source
-    must contain for the rule to be worth running (empty: always run), which lets the
-    engine skip most files without parsing them.
+    must contain for the rule to be worth running (empty: always run), and
+    `trigger_pattern` a regex it must match; both let the engine skip most files without
+    parsing them.
     """
 
     code: ClassVar[str]
@@ -60,6 +62,8 @@ class Rule(cst.BatchableCSTVisitor):
     fix_safety: ClassVar[str | None] = None
 
     triggers: ClassVar[tuple[str, ...]] = ()
+    # A pattern the source must match as well, for rules whose substrings are too common.
+    trigger_pattern: ClassVar[re.Pattern[str] | None] = None
 
     def __init__(self, ctx: FileContext) -> None:
         super().__init__()

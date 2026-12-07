@@ -64,7 +64,7 @@ def _cmd_rules(args: argparse.Namespace) -> int:
         "\nrun:  checked only by `pandas-doctor run` (needs the data).\n"
         "fix:  `check --fix` rewrites it; the result is provably the same.\n"
         "fix*: needs `--unsafe-fixes`; identical only under a stated condition, "
-        "which `pandas-doctor run` checks on your data.\n"
+        "which the finding states (for PDD003, `pandas-doctor run` checks it on your data).\n"
         "fix+: some findings have a provably-same fix; the rest need `--unsafe-fixes`, "
         "and the finding states the condition (for PDD009, the pandas version)."
     )

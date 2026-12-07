@@ -31,11 +31,18 @@ NOTE = (
     "Not applied automatically: iterrows turns ints into floats when the frame also has "
     "float columns, so the rewrite can change dtypes. `pandas-doctor run` checks it on your data."
 )
+# Kept loops see the same upcast: an int id read from `row` is a float (`3.0`), which breaks
+# dict lookups, `range(row["n"])` and string formatting. Row tuples keep each column's type.
+UPCAST = (
+    '`iterrows` also turns ints into floats when the frame has float columns (`row["id"]` is '
+    '`3.0`). If the loop has to stay, `df.itertuples(index=False)` or `df.to_dict("records")` '
+    "keep each column's type and are faster."
+)
 # Loops that match no vectorisable shape (plotting, printing, per-row API calls) are still
 # slow, but there's no rewrite to offer, so they're info: shown, never failing `check`.
 NO_SHAPE_NOTE = (
     "Info only: no vectorised rewrite matches this loop (common for per-row side effects "
-    "like plotting or printing), so it doesn't fail `pandas-doctor check`."
+    "like plotting or printing), so it doesn't fail `pandas-doctor check`. " + UPCAST
 )
 
 
